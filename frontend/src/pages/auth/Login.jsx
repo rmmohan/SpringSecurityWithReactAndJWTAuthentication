@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { auth, tokenStore, userStore } from "../../services/api.js";
 
 // Inline CSS for the component (based on the original HTML <style> block)
 const loginStyles = {
@@ -14,6 +15,15 @@ const loginStyles = {
 };
 
 const Login = () => {
+    const navigate = useNavigate();
+
+    // Authentication Check on Mount
+    const isTokenSet = tokenStore.getAccessToken() !== null ? true : false;
+    if (isTokenSet) {
+        // redirect to Home page
+        navigate('/', {replace: true});
+    }
+
     const [formData, setFormData] = useState({
         username: '',
         password: '',
@@ -26,20 +36,42 @@ const Login = () => {
         setFormData({ ...formData, [e.target.name]: value });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        setStatusMessage({ type: 'danger', text: 'Simulating login failure...' });
-        // --- REAL API LOGIC WOULD GO HERE ---
-        // Example API call:
-        /*
-        axios.post('/api/auth/login', formData)
-            .then(res => {
-                // Successful login, redirect user
-            })
-            .catch(err => {
-                setStatusMessage({ type: 'danger', text: 'Invalid username or password.' });
-            });
-        */
+        try {
+            const res = await auth.login(
+                formData.username,
+                formData.password,
+                formData.rememberMe
+            );
+
+            const token = res?.body?.token;
+
+            if (!token) {
+                throw new Error('Authentication succeeded but no token was returned.');
+            }
+
+            // fetch user profile
+            const user = {
+                "username": res?.body?.username,
+                "email": res?.body?.email,
+                "fullName": res?.body?.fullName,
+            };
+
+            // save JWT in memory
+            tokenStore.setAccessToken(token);
+
+            // save User in memory
+            userStore.setUser(user);
+
+            // optional: show a success message briefly (not required)
+            setStatusMessage({ type: 'success', text: 'Logged in.' });
+
+            // redirect to Home page
+            navigate('/', { replace: true });
+        } catch (err) {
+            setStatusMessage({ type: 'danger', text: err?.message || 'Login failed.' });
+        }
     };
 
     return (

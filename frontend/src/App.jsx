@@ -2,12 +2,11 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 // Import the components
-import Login from './pages/Login';
-import Registration from './pages/Registration';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-// Import a dashboard/home component for the default route
-// import Dashboard from './Dashboard';
+import Login from './pages/auth/Login.jsx';
+import Registration from './pages/auth/Registration.jsx';
+import ForgotPassword from './pages/auth/ForgotPassword.jsx';
+import ResetPassword from './pages/auth/ResetPassword.jsx';
+import Main from './pages/content/Main.jsx';
 
 const App = () => {
     return (
@@ -20,9 +19,7 @@ const App = () => {
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 {/* The reset password path often includes a token parameter */}
                 <Route path="/reset-password" element={<ResetPassword />} />
-
-                {/* Default/Dashboard Route (Placeholder) */}
-                <Route path="/" element={<h2>Welcome to the Dashboard!</h2>} />
+                <Route path="/" element={<Main />} />
             </Routes>
         </Router>
     );

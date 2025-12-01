@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import {Link, useNavigate} from 'react-router-dom';
+import {auth, tokenStore} from '../../services/api.js';
 
 const registrationStyles = {
     registrationContainer: {
@@ -13,6 +14,15 @@ const registrationStyles = {
 };
 
 const Registration = () => {
+    const navigate = useNavigate();
+
+    // Authentication Check on Mount
+    const isTokenSet = tokenStore.getAccessToken() !== null ? true : false;
+    if (isTokenSet) {
+        // redirect to Home page
+        navigate('/', {replace: true});
+    }
+
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
@@ -32,7 +42,7 @@ const Registration = () => {
         }
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         let newErrors = {};
 
@@ -40,17 +50,20 @@ const Registration = () => {
             newErrors.confirmPassword = 'Passwords do not match.';
         }
 
-        // --- REAL API LOGIC WOULD GO HERE ---
-        if (Object.keys(newErrors).length > 0) {
-            setErrors(newErrors);
+        try {
+            await auth.register(
+                formData.firstName,
+                formData.lastName,
+                formData.username,
+                formData.email,
+                formData.password
+            );
+            setErrors({});
+            setSuccessMessage(true);
+        } catch (err) {
+            setErrors({ submit: err?.message || 'Registration failed.' });
             setSuccessMessage(false);
-            return;
         }
-
-        // Simulating success
-        setErrors({});
-        setSuccessMessage(true);
-        console.log('User registered:', formData);
     };
 
     const renderError = (field) => {
